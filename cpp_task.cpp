@@ -34,7 +34,7 @@ void StartThread(
 
 int main(int argc, char **argv)
 {
-    std::atomic<bool> my_running = true;
+    std::atomic<bool> my_running(true);
     std::thread my_thread1, my_thread2;
     int loop_counter1 = 0, loop_counter2 = 0;
 
