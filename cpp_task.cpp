@@ -1,6 +1,5 @@
 #include <chrono>
 #include <atomic>
-#include <memory>
 #include <thread>
 #include <functional>
 #include <iostream>
@@ -14,7 +13,7 @@ void StartThread(
     const std::chrono::seconds timeout)
 {
     thread = std::thread(
-        [&] ()
+        [Process, timeout, &running] ()
         {
             auto start = std::chrono::steady_clock::now();
             while(running)
@@ -43,7 +42,7 @@ int main()
     StartThread(
         my_thread1,
         my_running, 
-        [&]()
+        [&loop_counter1]()
         {
             // "some actions" simulated with waiting
             std::this_thread::sleep_for(std::chrono::milliseconds(2000));
@@ -55,7 +54,7 @@ int main()
     StartThread(
         my_thread2,
         my_running, 
-        [&]()
+        [&loop_counter2]()
         {
             // "some actions" simulated with waiting 
             if (loop_counter2 < 5)

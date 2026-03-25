@@ -47,12 +47,15 @@ In that case, all threads managed by `StartThread` will be stopped
 after completing their current iteration.
 Only thread 2 has an end condition, which will be triggered after
 5 seconds plus delay from the system's scheduler.
-This gives the first thread time to run three times.
+This gives the first thread time to run three times (for 6s).
 Thus, the program will print the counter values as expected:
 
 ```
 C1: 3 C2: 5
 ```
+
+The timeout which is implemented as a secondary stop condition will not be
+triggered.
 
 ### Findings
 
@@ -60,3 +63,12 @@ C1: 3 C2: 5
 - warning: unused parameters to main
 - should prefer https://en.cppreference.com/w/cpp/chrono/steady_clock.html
   for time measurement
+- nit: `StartThread` could return
+  the thread instead of assigning to a reference
+  (or, even better, be refactored to a `WorkerLoop` function
+   which seems more composable and avoids the issue of recapturing
+   variables in another lambda) 
+- SAFETY: `StartThread` incorrectly captures temporary variables
+  by reference. Both `Process` and `timeout` do not outlive the
+  lifetime of the thread, and thus are dangling references.
+- nit: should use explicit capture for lambdas
