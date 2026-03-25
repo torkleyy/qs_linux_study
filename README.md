@@ -67,8 +67,36 @@ triggered.
   the thread instead of assigning to a reference
   (or, even better, be refactored to a `WorkerLoop` function
    which seems more composable and avoids the issue of recapturing
-   variables in another lambda) 
+   variables in another lambda)
 - SAFETY: `StartThread` incorrectly captures temporary variables
   by reference. Both `Process` and `timeout` do not outlive the
   lifetime of the thread, and thus are dangling references.
+  Lambda should pass by value except for the shared atomic flag (`running`).
 - nit: should use explicit capture for lambdas
+
+
+## Task 2: Python matrix rotation
+
+The code is wrong because it overwrites values before they're
+read. Since we're essentially swapping values, some temporary
+storage is needed.
+
+The simplest fix is to use deepcopy to create a backup of the matrix
+and then just assign the correct values like before. This defeats
+the purpose of "in place" rotation, but keeps the same signature.
+My preferred, more elegant solution is to use list comprehension to create
+the new matrix directly.
+
+Alternatively, for truly in place transformation one needs to identify
+the swaps necessary in the matrix. By ordering the swaps correctly,
+it is sufficient to just use a single temporary variable.
+However, given the complexity of this solution and python's inefficiency,
+I don't recommend this solution. Benchmarks would be necessary to
+prove it actually runs faster.
+
+All three solutions are provided in the code.
+
+## Task 3: C++ UDP communication
+
+
+

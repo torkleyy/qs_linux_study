@@ -1,8 +1,68 @@
-def rotate_in_place(matrix):
+import copy
+
+# for matrix1
+#
+# we're using row major
+#
+# expected is:
+#
+# m'[0][0] := m[3][0]
+# m'[0][1] := m[2][0]
+# ...
+# m'[1][0] := m[3][1]
+# ...
+# m'[3][3] := m[0][3]
+#
+#
+# for a square 4x4 matrix, these are the swaps
+# 
+# swap(00, 03, 33, 30)
+# swap(01, 13, 32, 10)
+# swap(02, 23, 23, 20)
+# swap(03, 33, 30, 00)
+
+def rotate_in_place(matrix, start_row=0, start_col=0, end_row=None, end_col=None):
+    # we assume a square matrix
+    assert len(matrix) == len(matrix[0])
+
+    if end_row is None:
+        end_row = len(matrix)
+    if end_col is None:
+        end_col = len(matrix)
+
+    size = end_row - start_row
+    assert size == (end_col - start_col)
+
+    # already rotated
+    if size <= 1:
+        return
+
+    last_row = end_row - 1
+    last_col = end_col - 1
+
+    # rotate outermost elements, then recurse on the inner square
+    for offset in range(size - 1):
+        tmp = matrix[start_row][start_col + offset]
+
+        matrix[start_row][start_col + offset] = matrix[last_row - offset][start_col]
+        matrix[last_row - offset][start_col] = matrix[last_row][last_col - offset]
+        matrix[last_row][last_col - offset] = matrix[start_row + offset][last_col]
+        matrix[start_row + offset][last_col] = tmp
+
+    rotate_in_place(matrix, start_row + 1, start_col + 1, end_row - 1, end_col - 1)
+
+
+def rotate_in_place_dc(matrix):
+    orig = copy.deepcopy(matrix)
     n = len(matrix)
     for r in range(n):
         for c in range(n):
-            matrix[r][c] = matrix[n-c-1][r]
+            matrix[r][c] = orig[n-c-1][r]
+
+
+def rotated(matrix):
+    n = len(matrix)
+    return [[matrix[r][c] for r in reversed(range(n))] for c in range(n)]
 
 
 MATRIX1 = [
@@ -40,7 +100,32 @@ EXPECTED2 = [
 ]
 
 for testcase, expected in ((MATRIX1, EXPECTED1), (MATRIX2, EXPECTED2)):
+    m = rotated(testcase)
+    if m != expected:
+        print('Testcase failed. Actual vs. Expected:')
+        n = len(expected)
+        for r1, r2 in zip(m, expected):
+            print(f'{str(r1):<{4*n}} {r2}')
+        print()
+    else:
+        print('Testcase OK!')
+
+for testcase, expected in ((MATRIX1, EXPECTED1), (MATRIX2, EXPECTED2)):
+    testcase = copy.deepcopy(testcase)
     rotate_in_place(testcase)
+    if testcase != expected:
+        print('Testcase failed. Actual vs. Expected:')
+        n = len(expected)
+        for r1, r2 in zip(testcase, expected):
+            print(f'{str(r1):<{4*n}} {r2}')
+        print()
+    else:
+        print('Testcase OK!')
+
+
+for testcase, expected in ((MATRIX1, EXPECTED1), (MATRIX2, EXPECTED2)):
+    testcase = copy.deepcopy(testcase)
+    rotate_in_place_dc(testcase)
     if testcase != expected:
         print('Testcase failed. Actual vs. Expected:')
         n = len(expected)
