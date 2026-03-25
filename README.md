@@ -11,6 +11,49 @@ Target: arm64-apple-darwin25.3.0
 Thread model: posix
 ```
 
+### Build instructions
+
+```
+clang++ -std=c++20 -Wall -Wextra -pedantic cpp_task.cpp -o cpp_task
+```
+
+### Code explanation
+
+The code uses the C++ standard library and chrono to implement
+a multi-threaded program, with two threads being spawned in
+addition to the main thread.
+
+It uses the portable, recommended pattern of a boolean flag
+to indicate when the threads should come to an end, relying
+on the cooperation of the the threads (that is, they should
+only perform some work within one iteration of the loop).
+Otherwise, the process might not get cleaned up.
+
+The program does nothing but increment two counters in the two threads.
+The counters are initialized in the main thread, then each
+thread increments just one of the counters; after the threads
+execution (when both of them were successfully `join()`ed),
+the counter is read from the main thread.
+
+The counter is shared to the thread by reference, which looks
+suspicious, but is correct since it's essentially owned by the
+the thread while it's running, and the read is only performed
+after the thread has ended. Care must be taken not to add any
+readers or writers to that data, as it could lead to a data race.
+In that case, an atomic should be used instead.
+
+The stop is initiated by one thread's worker returning `true`.
+In that case, all threads managed by `StartThread` will be stopped
+after completing their current iteration.
+Only thread 2 has an end condition, which will be triggered after
+5 seconds plus delay from the system's scheduler.
+This gives the first thread time to run three times.
+Thus, the program will print the counter values as expected:
+
+```
+C1: 3 C2: 5
+```
+
 ### Findings
 
 - build fails: copy constructor used for atomic instead of constructor
