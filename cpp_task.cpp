@@ -32,7 +32,7 @@ void StartThread(
         });
 }
 
-int main(int argc, char **argv)
+int main()
 {
     std::atomic<bool> my_running(true);
     std::thread my_thread1, my_thread2;

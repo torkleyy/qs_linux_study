@@ -14,4 +14,5 @@ Thread model: posix
 ### Findings
 
 - build fails: copy constructor used for atomic instead of constructor
+- warning: unused parameters to main
 
