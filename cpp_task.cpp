@@ -16,12 +16,12 @@ void StartThread(
     thread = std::thread(
         [&] ()
         {
-            auto start = std::chrono::high_resolution_clock::now();
+            auto start = std::chrono::steady_clock::now();
             while(running)
             {
                 bool aborted = Process();
 
-                auto end = std::chrono::high_resolution_clock::now();
+                auto end = std::chrono::steady_clock::now();
                 auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
                 if (aborted || duration > timeout)
                 {

@@ -15,4 +15,5 @@ Thread model: posix
 
 - build fails: copy constructor used for atomic instead of constructor
 - warning: unused parameters to main
-
+- should prefer https://en.cppreference.com/w/cpp/chrono/steady_clock.html
+  for time measurement
