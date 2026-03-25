@@ -4,7 +4,7 @@
 
 Used environment:
 
-```
+```bash
 $ clang -v
 Apple clang version 17.0.0 (clang-1700.6.3.2)
 Target: arm64-apple-darwin25.3.0
@@ -13,7 +13,7 @@ Thread model: posix
 
 ### Build instructions
 
-```
+```bash
 clang++ -std=c++20 -Wall -Wextra -pedantic cpp_task.cpp -o cpp_task
 ```
 
@@ -98,5 +98,46 @@ All three solutions are provided in the code.
 
 ## Task 3: C++ UDP communication
 
+The task was to design a C++ class offering functions to send
+UDP packets immediately, scheduled and recurring with a delay / interval
+of 1..255 seconds.
 
+I made the following design decisions:
+
+- There was no requirement for cross-platform support, so I used the
+  Unix socket API.
+- Error handling is complex for anything that is not immediate,
+  so I limited it to checking of the inputs (IP can be parsed correctly).
+  Other errors are simply logged.
+- An alternative approach would be to return tokens that can be queried
+  for sending statistics and last error.
+- A single thread is enough to implement scheduling; a min-heap is used
+  to manage the send jobs, ordered by their expiration time
+- Most state is owned by the worker thread, only the jobs are shared
+  using a mutex
+- "Immediate sending" still goes through the worker thread so the same
+  code path and ordering is used
+
+### Usage
+
+```bash
+$ clang++ -std=c++20 -Wall -Wextra -pedantic udp_sender.cpp -o udp_sender
+$ ./udp_sender
+```
+
+The `main` function was directly included for demo purposes, and
+the program prints to `stdout` for the same reason.
+
+### Caveats
+
+Depending on the use and scale this is used in,
+the design may not be sufficient:
+
+- Immediate sending has more latency than necesary and allocates
+  memory. If this is an issue, `sendto` should be used directly
+  in the calling thread.
+- Min-heaps are not state of the art for managing a huge number of
+  timers; this could be improved with a timer wheel. 
+- There is no way to cancel a send job but to destroy the entire
+  object and all the jobs with it
 
